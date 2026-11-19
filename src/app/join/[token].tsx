@@ -3,8 +3,7 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useStore } from "../../data/store";
 import { personName, tutorSubject } from "../../domain/format";
 import { bookingPath } from "../../domain/links";
-import { upcomingLessons } from "../../domain/schedule";
-import { Agenda } from "../../features/agenda";
+import { LessonCalendar } from "../../features/month-calendar";
 import { CreditsPanel } from "../../features/credits-panel";
 import { Screen } from "../../features/shell";
 import { useI18n } from "../../i18n/use-i18n";
@@ -34,15 +33,11 @@ export default function JoinScreen() {
       </Screen>
     );
   }
-  const lessons = upcomingLessons(
-    store.data.lessons.filter((lesson) => lesson.studentId === student.id),
-    new Date(),
-  );
+  const lessons = store.data.lessons.filter((lesson) => lesson.studentId === student.id);
   return (
     <Screen title={personName(locale, student)}>
       <AppText>{tutorSubject(locale, store.data.tutor)}</AppText>
-      <AppText>{t.sharedNote}</AppText>
-      <Agenda lessons={lessons} empty={t.noLessons} />
+      <LessonCalendar lessons={lessons} />
       <CreditsPanel studentId={student.id} canRequest={false} />
       <Button label={t.bookTitle} onPress={() => router.push(bookingPath(store.data.tutor.slug, invite.token))} />
       {student.studentUserId ? (

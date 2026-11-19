@@ -1,5 +1,5 @@
 import { useStore } from "../../../data/store";
-import { Agenda } from "../../../features/agenda";
+import { LessonCalendar } from "../../../features/month-calendar";
 import { Screen } from "../../../features/shell";
 import { useI18n } from "../../../i18n/use-i18n";
 
@@ -8,7 +8,7 @@ export default function TimetableScreen() {
   const { t } = useI18n();
   return (
     <Screen title={t.tabSchedule}>
-      <Agenda lessons={data.lessons.filter((lesson) => lesson.status !== "cancelled")} empty={t.noLessons} />
+      <LessonCalendar lessons={data.lessons} showName />
     </Screen>
   );
 }

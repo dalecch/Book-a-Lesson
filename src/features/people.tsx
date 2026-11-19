@@ -13,7 +13,7 @@ import { AppText, Banner, Button, Card, Field, Segmented } from "../ui/component
 import { currentOrigin } from "../ui/origin";
 import { colors } from "../ui/theme";
 import { explainError } from "../i18n/errors";
-import { Agenda } from "./agenda";
+import { LessonCalendar } from "./month-calendar";
 import { copyText, openUrl } from "./open-url";
 import { inviteMessage } from "./share-text";
 
@@ -76,7 +76,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
           </Card>
         );
       })}
-      <Agenda lessons={store.data.lessons.filter((lesson) => lesson.studentId === student.id && lesson.status !== "cancelled")} empty={t.noLessons} />
+      <LessonCalendar lessons={store.data.lessons.filter((lesson) => lesson.studentId === student.id)} />
     </View>
   );
 }

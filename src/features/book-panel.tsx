@@ -4,14 +4,15 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStore } from "../data/store";
 import { creditBalance, openEntitlements } from "../domain/credits";
-import { formatWhen, personName } from "../domain/format";
-import { hkHm, hkWeekday } from "../domain/hk";
+import { dayKey, formatTime, personName } from "../domain/format";
+import { hkHm, hkWeekday, hkYmd } from "../domain/hk";
 import { nextWeeklySlots, openSlots } from "../domain/schedule";
 import type { Checkout, LessonKind } from "../domain/types";
 import { explainError } from "../i18n/errors";
 import { useI18n } from "../i18n/use-i18n";
 import { AppText, Banner, Button, Card, Segmented } from "../ui/components";
 import { colors } from "../ui/theme";
+import { LessonCalendar } from "./month-calendar";
 
 export function BookPanel({ studentId, inviteToken }: { studentId: string; inviteToken?: string }) {
   const store = useStore();
@@ -21,14 +22,17 @@ export function BookPanel({ studentId, inviteToken }: { studentId: string; invit
   const balance = creditBalance(store.data.ledger, studentId);
   const makeups = openEntitlements(store.data, studentId).length;
   const [kind, setKind] = useState<LessonKind>("single");
-  const [slotIndex, setSlotIndex] = useState(0);
+  const [day, setDay] = useState(() => hkYmd(new Date()));
+  const [slotStart, setSlotStart] = useState<string | null>(null);
   const [weeks, setWeeks] = useState(4);
   const [method, setMethod] = useState<Checkout>(balance > 0 ? "credit" : "fps");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   if (!student) return <Banner tone="red">{t.invalidInvite}</Banner>;
 
-  const selected = slots[slotIndex] ?? null;
+  const daySlots = slots.filter((slot) => dayKey(slot.start) === day);
+  const selected = daySlots.find((slot) => slot.start === slotStart) ?? daySlots[0] ?? null;
+  const booked = store.data.lessons.filter((lesson) => lesson.studentId === studentId);
   const weekly = selected
     ? nextWeeklySlots(
         store.data,
@@ -76,8 +80,8 @@ export function BookPanel({ studentId, inviteToken }: { studentId: string; invit
         <AppText weight="bold">{t.bookFor(personName(locale, student))}</AppText>
         <AppText>{t.creditsLeft(balance)}</AppText>
         {makeups > 0 ? <AppText>{t.makeupLeft(makeups)}</AppText> : null}
-        <AppText style={styles.quiet}>{store.data.tutor.confirmMode === "instant" ? t.confirmInstant : t.confirmManual}</AppText>
       </Card>
+      <LessonCalendar lessons={booked} selectedYmd={day} onSelectYmd={setDay} />
       <Segmented value={kind} options={kinds} onChange={setKind} />
       {kind === "makeup" ? <Banner tone="teal">{t.makeupSafe}</Banner> : null}
       {kind === "trial" ? <Banner tone="teal">{t.trialFree}</Banner> : null}
@@ -89,14 +93,19 @@ export function BookPanel({ studentId, inviteToken }: { studentId: string; invit
         />
       ) : null}
       <AppText weight="bold">{t.selectSlot}</AppText>
-      {slots.length === 0 ? <AppText style={styles.quiet}>{t.noSlots}</AppText> : null}
-      {slots.map((slot, index) => (
-        <Pressable key={slot.start} onPress={() => setSlotIndex(index)}>
-          <Card>
-            <AppText weight={index === slotIndex ? "bold" : "regular"}>{formatWhen(locale, slot.start)}</AppText>
-          </Card>
-        </Pressable>
-      ))}
+      {daySlots.length === 0 ? <AppText style={styles.quiet}>{t.noSlotsThisDay}</AppText> : null}
+      <View style={styles.times}>
+        {daySlots.map((slot) => {
+          const on = selected?.start === slot.start;
+          return (
+            <Pressable key={slot.start} accessibilityRole="button" onPress={() => setSlotStart(slot.start)} style={[styles.time, on && styles.timeOn]}>
+              <AppText weight={on ? "bold" : "regular"} style={{ color: on ? colors.tealDark : colors.ink }}>
+                {formatTime(locale, slot.start)}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
       {kind === "weekly" && selected ? (
         <AppText>
           {weekly.length < weeks ? t.notEnoughWeeks(weekly.length) : t.weeklyPreview(weekly.length)}
@@ -116,7 +125,6 @@ export function BookPanel({ studentId, inviteToken }: { studentId: string; invit
       {error ? <Banner tone="red">{error}</Banner> : null}
       <Button label={t.bookCta} disabled={!store.writesOpen || !selected || pending || (kind === "weekly" && weekly.length === 0)} onPress={submit} />
       <AppText style={styles.quiet}>{t.rules(store.data.tutor.cancelCutoffHours)}</AppText>
-      <AppText style={styles.quiet}>{t.hongKongTime}</AppText>
     </View>
   );
 }
@@ -124,4 +132,16 @@ export function BookPanel({ studentId, inviteToken }: { studentId: string; invit
 const styles = StyleSheet.create({
   stack: { gap: 12 },
   quiet: { color: colors.inkSoft },
+  times: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  time: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  timeOn: { backgroundColor: colors.tealSoft, borderColor: colors.teal },
 });

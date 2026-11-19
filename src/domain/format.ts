@@ -1,4 +1,4 @@
-import { hkYmd } from "./hk";
+import { hkInstant, hkYmd } from "./hk";
 import type { Locale } from "./types";
 
 export function localeTag(locale: Locale): string {
@@ -73,6 +73,23 @@ export function formatWhen(locale: Locale, iso: string): string {
     weekday: "short",
     month: "short",
     day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(iso));
+}
+
+export function formatMonth(locale: Locale, ymd: string): string {
+  return new Intl.DateTimeFormat(localeTag(locale), {
+    timeZone: "Asia/Hong_Kong",
+    month: "long",
+    year: "numeric",
+  }).format(hkInstant(`${ymd.slice(0, 7)}-01`, "12:00"));
+}
+
+export function formatTime(locale: Locale, iso: string): string {
+  return new Intl.DateTimeFormat(localeTag(locale), {
+    timeZone: "Asia/Hong_Kong",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",

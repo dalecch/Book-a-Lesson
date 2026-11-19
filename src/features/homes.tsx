@@ -9,7 +9,7 @@ import { upcomingLessons } from "../domain/schedule";
 import { useI18n } from "../i18n/use-i18n";
 import { AppText, Button, Card } from "../ui/components";
 import { colors } from "../ui/theme";
-import { Agenda } from "./agenda";
+import { LessonCalendar } from "./month-calendar";
 import { openUrl } from "./open-url";
 import { reminderMessage } from "./share-text";
 
@@ -61,8 +61,6 @@ export function TutorHome() {
       })}
       <Button kind="secondary" label={t.availability} onPress={() => router.push("/tutor/availability")} />
       <Button kind="secondary" label={t.payments} onPress={() => router.push("/tutor/payments")} />
-      <AppText weight="bold">{t.upcoming}</AppText>
-      <Agenda lessons={upcoming.slice(0, 6)} empty={t.noLessons} />
       <AppText weight="bold">{t.reminders}</AppText>
       {reminders.length === 0 ? <AppText style={{ color: colors.inkSoft }}>{t.noneDue}</AppText> : null}
       {reminders.map((lesson) => {
@@ -114,7 +112,6 @@ export function FamilyHome({ mode }: { mode: "parent" | "student" }) {
         </AppText>
         {makeups > 0 ? <AppText>{t.makeupLeft(makeups)}</AppText> : null}
         <AppText style={{ color: colors.inkSoft }}>{t.sharedNote}</AppText>
-        {mode === "student" ? <AppText style={{ color: colors.inkSoft }}>{t.studentNotPayer}</AppText> : null}
       </Card>
       <Button
         kind="secondary"
@@ -132,8 +129,7 @@ export function FamilyHome({ mode }: { mode: "parent" | "student" }) {
           )
         }
       />
-      <AppText weight="bold">{t.upcoming}</AppText>
-      <Agenda lessons={upcoming} empty={t.noLessons} />
+      <LessonCalendar lessons={lessons} />
     </View>
   );
 }

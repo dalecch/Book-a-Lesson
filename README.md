@@ -24,7 +24,9 @@ Password for every account: `booktang`
 | --- | --- | --- |
 | Tutor, 張敏怡 / 张敏怡 / Cheung Man Yee | `dale.tutor@booklesson.demo` | Open times, timetable, invites, mark an FPS transfer received, apply a software-fee promo |
 | Parent, 陳太 / 陈太 / Mrs Chan | `dale.parent@booklesson.demo` | Book for 陳小明, see the shared credit balance, request a package |
-| Student, 陳小明 / 陈小明 / Chan Siu Ming | `dale.student@booklesson.demo` | View the same timetable and balance, book an open slot |
+| Student, 陳小明 / 陈小明 / Chan Siu Ming | `dale.student@booklesson.demo` | View the same calendar and balance, book an open slot |
+
+Booked lessons are on a month calendar. The tutor opens **Schedule**. Parents and students see it on **Home**. The parent invite page shows that calendar once a lesson is booked; tap a marked date, then the lesson, to open details.
 
 Demo data stays in the browser or on the device. **Reset demo data** on the sign-in screen restores the seed.
 

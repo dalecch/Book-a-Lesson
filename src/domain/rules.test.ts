@@ -19,6 +19,7 @@ import { auditCredits, creditBalance, openEntitlements } from "./credits";
 import { ids } from "./demo";
 import { hkHm, hkWeekday, hkYmd } from "./hk";
 import { sequenceIds } from "./ids";
+import { monthGrid, shiftMonth } from "./calendar";
 import { dictionaryFor } from "../i18n/dictionary";
 import { explainError } from "../i18n/errors";
 import { whatsappUrl } from "./links";
@@ -257,6 +258,18 @@ test("invite links can book and another parent cannot cancel", () => {
   const forbidden = cancelLesson(state, lesson.id, parent, true, ctx());
   assert.equal(forbidden.ok, false);
   if (!forbidden.ok) assert.equal(forbidden.error, "forbidden");
+});
+
+test("a month grid marks Hong Kong weeks and month changes", () => {
+  const november = monthGrid("2026-11-13");
+  assert.equal(november[0]?.[0]?.ymd, "2026-11-01");
+  assert.equal(november[0]?.[0]?.inMonth, true);
+  assert.equal(november.flat().some((cell) => cell.ymd === "2026-11-13" && cell.inMonth), true);
+  assert.equal(shiftMonth("2026-11-13", 1), "2026-12-01");
+  assert.equal(shiftMonth("2026-01-15", -1), "2025-12-01");
+  const december = monthGrid("2026-12-01");
+  assert.equal(december[0]?.[0]?.ymd, "2026-11-29");
+  assert.equal(december[0]?.[0]?.inMonth, false);
 });
 
 test("simplified copy is a full locale, distinct from traditional", () => {
